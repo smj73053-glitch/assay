@@ -2,6 +2,8 @@
 
 **Assay** is a self-hosted behavioral review lab for open-source package install/build/import hooks. It detonates a package release's lifecycle scripts in a sealed bubblewrap sandbox with canary credentials and a recording DNS/HTTP/TLS sinkhole, normalizes behavior into capabilities, diffs versions, and signs Ed25519-review attestations for CI `allowScripts` gates.
 
+![Assay overview (light mode)](docs/screenshots/overview-light.svg)
+
 ## Why Assay exists
 
 2025–2026 saw the highest-volume supply-chain attack class on record: malicious install/build hooks (npm `postinstall`, PyPI `.pth`/`setup.py`) with a **zero-CVE patch path** — the package itself is never flagged, only its behavior at install time.
@@ -100,6 +102,36 @@ ASSAY_TOKEN=<token> npm run cli -- gate <review-id>
 - `server/` — TypeScript backend
 - `cli/assay.mjs` — command-line client
 - `fixtures/` — 14 locally authored calibration fixtures (safe, `.test` sinkhole targets only)
+
+## Screenshots
+
+Overview (light):<br>
+![Assay overview — light mode](docs/screenshots/overview-light.svg)
+
+Overview (dark):<br>
+![Assay overview — dark mode](docs/screenshots/overview-dark.svg)
+
+Triage queue:<br>
+![Assay triage queue](docs/screenshots/triage.svg)
+
+New review:<br>
+![Assay new review](docs/screenshots/new-review.svg)
+
+Review detail:<br>
+![Assay review detail](docs/screenshots/review-detail.svg)
+
+Policy editor:<br>
+![Assay policy editor](docs/screenshots/policy.svg)
+
+Validation corpus:<br>
+![Assay validation corpus](docs/screenshots/validation.svg)
+
+Attestations:<br>
+![Assay attestations](docs/screenshots/attestations.svg)
+
+Mobile view:<br>
+![Assay mobile](docs/screenshots/mobile.svg)
+
 
 ## Security & licensing
 
