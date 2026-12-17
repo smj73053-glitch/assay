@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-label="Assay attestations page, light mode">
+  <defs>
+    <linearGradient id="bgA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2ede3"/>
+      <stop offset="100%" stop-color="#e9e2d2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="800" fill="url(#bgA)"/>
+
+  <!-- Masthead -->
+  <rect x="0" y="0" width="1280" height="64" fill="#1b1814" opacity="0.95"/>
+  <text x="40" y="43" font-family="Instrument Serif, serif" font-size="26" fill="#e9e2d2" font-weight="400">&#10004; Assay</text>
+  <text x="40" y="57" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a59a86" letter-spacing="0.16em">release review laboratory</text>
+  <text x="400" y="43" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6f675a">1 &middot; overview</text>
+  <text x="520" y="43" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6f675a">2 &middot; triage</text>
+  <text x="620" y="43" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6f675a">3 &middot; new review</text>
+  <text x="740" y="43" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6f675a">4 &middot; releases</text>
+  <text x="850" y="43" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6f675a">5 &middot; policy</text>
+  <text x="970" y="43" font-family="IBM Plex Mono, monospace" font-size="12" fill="#a3431c">6 &middot; attestations</text>
+  <text x="1080" y="43" font-family="IBM Plex Mono, monospace" font-size="12" fill="#6f675a">7 &middot; validation</text>
+  <text x="1120" y="16" width="140" height="32" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1" rx="16"/>
+  <circle cx="1148" cy="32" r="12" fill="#e9e2d2"/>
+  <text x="1144" y="36" font-family="Instrument Serif, serif" font-size="12" fill="#7c301c" text-anchor="middle">A</text>
+  <text x="1170" y="36" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a">admin</text>
+
+  <!-- Page header -->
+  <text x="40" y="110" font-family="IBM Plex Mono, monospace" font-size="11" fill="#a3431c" letter-spacing="0.18em">SECTION 6 &middot; ATTESTATIONS</text>
+  <text x="40" y="150" font-family="Instrument Serif, serif" font-size="48" fill="#1b1814">Signed statements</text>
+  <text x="40" y="180" font-family="IBM Plex Mono, monospace" font-size="14" fill="#6f675a">Ed25519-signed review and decision attestations. Each can be verified publicly with /api/verify.</text>
+
+  <text x="40" y="210" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a">2 attestation(s) &middot; algorithm: ed25519 &middot; canonicalization: sorted-key JSON</text>
+
+  <!-- Table -->
+  <rect x="40" y="240" width="1200" height="120" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1"/>
+  <text x="64" y="264" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a" letter-spacing="0.1em">ID &nbsp; KIND &nbsp; REVIEW &nbsp; STATUS &nbsp; ISSUER / CREATED</text>
+  <rect x="64" y="280" width="1160" height="1" fill="#d6cebd"/>
+  <text x="64" y="306" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1b1814">att_a1b2c3d4e5f6a7b8</text>
+  <text x="220" y="306" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6f675a">review</text>
+  <text x="320" y="306" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1b1814">rev_f80ef43287494018b7bf</text>
+  <text x="520" y="306" font-family="Instrument Serif, serif" font-size="14" fill="#96281c">block</text>
+  <text x="620" y="306" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a">assay-local &middot; 2m ago</text>
+  <text x="64" y="336" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1b1814">att_b2c3d4e5f6a7b8c9</text>
+  <text x="220" y="336" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6f675a">decision</text>
+  <text x="320" y="336" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1b1814">rev_f80ef43287494018b7bf</text>
+  <text x="520" y="336" font-family="Instrument Serif, serif" font-size="14" fill="#96281c">block</text>
+  <text x="620" y="336" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a">assay-local &middot; 1m ago</text>
+
+  <!-- Attestation document -->
+  <rect x="40" y="380" width="560" height="300" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1"/>
+  <text x="64" y="404" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a3431c" letter-spacing="0.18em">ATTESTATION DOCUMENT</text>
+  <rect x="64" y="424" width="510" height="220" fill="#16130f" rx="2"/>
+  <text x="80" y="444" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e6ddca">{</text>
+  <text x="96" y="461" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e6ddca">  "type": "https://assay.local/attestation/review/v1",</text>
+  <text x="96" y="478" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e6ddca">  "verdict": "block",</text>
+  <text x="96" y="495" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e6ddca">  "riskScore": 100,</text>
+  <text x="96" y="512" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e6ddca">  "subject": {</text>
+  <text x="112" y="529" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e6ddca">    "name": "assay-fixture-cred-stealer",</text>
+  <text x="112" y="546" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e6ddca">    "version": "2.0.0"</text>
+  <text x="96" y="563" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e6ddca">  }</text>
+  <text x="80" y="580" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e6ddca">}</text>
+  <text x="64" y="610" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a">signature: MEUCIQ&hellip; (Ed25519, 128 bytes)</text>
+
+  <!-- Footer -->
+  <rect x="0" y="740" width="1280" height="60" fill="#1b1814" opacity="0.9"/>
+  <text x="40" y="768" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a">Assay v1.0.0 &middot; free and open source (Apache-2.0) &middot; no paid tier &middot; self-hosted</text>
+  <text x="900" y="768" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a">docs/security.html &middot; docs/deploy.html</text>
+
+  <!-- Placeholder badge (below footer, no overlap) -->
+  <rect x="1080" y="772" width="160" height="24" fill="#a3431c" rx="4"/>
+  <text x="1160" y="788" font-family="IBM Plex Mono, monospace" font-size="10" fill="#fff8f0" text-anchor="middle">PLACEHOLDER</text>
+</svg>

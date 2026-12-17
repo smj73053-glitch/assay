@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844" role="img" aria-label="Assay mobile view, light mode">
+  <defs>
+    <linearGradient id="bgM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2ede3"/>
+      <stop offset="100%" stop-color="#e9e2d2"/>
+    </linearGradient>
+  </defs>
+  <rect width="390" height="844" fill="url(#bgM)"/>
+
+  <!-- Status bar -->
+  <rect x="0" y="0" width="390" height="44" fill="#1b1814" opacity="0.9"/>
+  <text x="20" y="28" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e9e2d2">12:41</text>
+  <text x="370" y="28" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e9e2d2" text-anchor="end">100%</text>
+
+  <!-- Masthead collapsed -->
+  <rect x="0" y="44" width="390" height="56" fill="#1b1814" opacity="0.95"/>
+  <text x="16" y="72" font-family="Instrument Serif, serif" font-size="18" fill="#e9e2d2">&#10004; Assay</text>
+  <text x="350" y="72" font-family="IBM Plex Mono, monospace" font-size="11" fill="#a59a86" text-anchor="end">admin</text>
+
+  <!-- Nav collapsed -->
+  <text x="16" y="114" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a" letter-spacing="0.1em">1 &middot; overview</text>
+  <text x="16" y="134" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a3431c" letter-spacing="0.1em">2 &middot; triage</text>
+  <text x="16" y="154" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a" letter-spacing="0.1em">3 &middot; new review</text>
+
+  <!-- Content -->
+  <text x="16" y="184" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a3431c" letter-spacing="0.18em">SECTION 2 &middot; TRIAGE QUEUE</text>
+  <text x="16" y="214" font-family="Instrument Serif, serif" font-size="30" fill="#1b1814">Review queue</text>
+
+  <!-- Stat row compact -->
+  <rect x="16" y="236" width="175" height="70" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1"/>
+  <text x="32" y="258" font-family="IBM Plex Mono, monospace" font-size="9" fill="#6f675a" letter-spacing="0.1em">TOTAL</text>
+  <text x="32" y="278" font-family="Instrument Serif, serif" font-size="22" fill="#1b1814">14</text>
+
+  <rect x="199" y="236" width="175" height="70" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1"/>
+  <text x="215" y="258" font-family="IBM Plex Mono, monospace" font-size="9" fill="#6f675a" letter-spacing="0.1em">BLOCKED</text>
+  <text x="215" y="278" font-family="Instrument Serif, serif" font-size="22" fill="#96281c">9</text>
+
+  <!-- Table row -->
+  <rect x="16" y="326" width="358" height="80" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1"/>
+  <text x="32" y="346" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1b1814">cred-stealer-npmrc</text>
+  <text x="32" y="360" font-family="IBM Plex Mono, monospace" font-size="9" fill="#6f675a">assay-fixture-cred-stealer @ 2.0.0 &middot; npm</text>
+  <text x="280" y="346" font-family="Instrument Serif, serif" font-size="14" fill="#96281c">block</text>
+  <text x="330" y="346" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1b1814">100</text>
+  <text x="32" y="378" font-family="IBM Plex Mono, monospace" font-size="9" fill="#6f675a">4 canary hits &middot; completed</text>
+
+  <!-- Footer -->
+  <rect x="0" y="800" width="390" height="44" fill="#1b1814" opacity="0.9"/>
+  <text x="16" y="824" font-family="IBM Plex Mono, monospace" font-size="9" fill="#8a806e">Assay v1.0.0 &middot; free &middot; open source</text>
+
+  <!-- Placeholder badge (below footer, no overlap) -->
+  <rect x="260" y="812" width="114" height="24" fill="#a3431c" rx="4"/>
+  <text x="317" y="828" font-family="IBM Plex Mono, monospace" font-size="9" fill="#fff8f0" text-anchor="middle">PLACEHOLDER</text>
+</svg>

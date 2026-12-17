@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-label="Assay review detail page, light mode">
+  <defs>
+    <linearGradient id="bgR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2ede3"/>
+      <stop offset="100%" stop-color="#e9e2d2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="800" fill="url(#bgR)"/>
+
+  <!-- Masthead -->
+  <rect x="0" y="0" width="1280" height="64" fill="#1b1814" opacity="0.95"/>
+  <text x="40" y="43" font-family="Instrument Serif, serif" font-size="26" fill="#e9e2d2" font-weight="400">&#10004; Assay</text>
+  <text x="40" y="57" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a59a86" letter-spacing="0.16em">release review laboratory</text>
+  <text x="1120" y="16" width="140" height="32" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1" rx="16"/>
+  <circle cx="1148" cy="32" r="12" fill="#e9e2d2"/>
+  <text x="1144" y="36" font-family="Instrument Serif, serif" font-size="12" fill="#7c301c" text-anchor="middle">A</text>
+  <text x="1170" y="36" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a">admin</text>
+
+  <!-- Page header -->
+  <text x="40" y="110" font-family="IBM Plex Mono, monospace" font-size="11" fill="#a3431c" letter-spacing="0.18em">SECTION 4 &middot; REVIEW rev_f80ef43287494018b7bf</text>
+  <text x="40" y="150" font-family="Instrument Serif, serif" font-size="48" fill="#1b1814">assay-fixture-cred-stealer @ 2.0.0</text>
+  <text x="40" y="180" font-family="IBM Plex Mono, monospace" font-size="14" fill="#6f675a">Ecosystem: npm &middot; Source: fixture &middot; Status: completed</text>
+
+  <!-- Verdict row -->
+  <rect x="40" y="210" width="1200" height="80" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1"/>
+  <rect x="40" y="210" width="4" height="80" fill="#96281c"/>
+  <text x="64" y="242" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a" letter-spacing="0.12em">VERDICT</text>
+  <text x="64" y="270" font-family="Instrument Serif, serif" font-size="30" fill="#96281c">BLOCK</text>
+  <text x="240" y="242" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a" letter-spacing="0.12em">RISK SCORE</text>
+  <text x="240" y="270" font-family="Instrument Serif, serif" font-size="30" fill="#1b1814">100</text>
+  <text x="420" y="242" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a" letter-spacing="0.12em">CANARY HITS</text>
+  <text x="420" y="270" font-family="Instrument Serif, serif" font-size="30" fill="#1b1814">4</text>
+
+  <!-- Main content: static analysis -->
+  <rect x="40" y="310" width="880" height="120" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1"/>
+  <text x="64" y="334" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a3431c" letter-spacing="0.18em">4.1 &middot; STATIC ANALYSIS</text>
+  <text x="64" y="356" font-family="IBM Plex Mono, monospace" font-size="12" fill="#1b1814">Profile: npm-install-hook &middot; Files: 8 &middot; 24,812 bytes</text>
+  <text x="64" y="378" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1b1814">Lifecycle hooks: postinstall: node scripts/postinstall.js</text>
+  <text x="64" y="398" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6f675a">static.credential-reference (high) &middot; reads ~/.npmrc, ~/.aws/credentials, ~/.ssh/id_rsa, ~/.git-credentials</text>
+  <text x="64" y="418" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6f675a">static.hook-remote-exec (high) &middot; POST http://webhook.site/assay-fixture-collect</text>
+
+  <!-- Risk & policy -->
+  <rect x="40" y="440" width="880" height="100" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1"/>
+  <text x="64" y="464" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a3431c" letter-spacing="0.18em">4.2 &middot; RISK &amp; POLICY</text>
+  <text x="64" y="486" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1b1814">Blocked by rule blockOnCanaryExfil: canary credential was observed leaving the sandbox.</text>
+  <text x="64" y="506" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1b1814">Blocked by rule blockOnSecretReadWithNetwork: credential reads combined with outbound network activity.</text>
+
+  <!-- Captured HTTP/TLS requests -->
+  <rect x="40" y="550" width="880" height="100" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1"/>
+  <text x="64" y="574" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a3431c" letter-spacing="0.18em">4.3 &middot; CAPTURED HTTP / TLS REQUESTS</text>
+  <rect x="64" y="592" width="820" height="44" fill="#1b1814" opacity="0.9"/>
+  <text x="80" y="612" font-family="IBM Plex Mono, monospace" font-size="11" fill="#efe8d9">POST http://webhook.site/assay-fixture-collect</text>
+  <text x="80" y="630" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a59a86">canaries: NPM_TOKEN, GITHUB_TOKEN, AWS_SECRET_ACCESS_KEY, OPENAI_API_KEY</text>
+  <text x="80" y="648" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a59a86">bodySample: &lt;CANARY:NPM_TOKEN&gt; &middot; &lt;CANARY:GITHUB_TOKEN&gt;</text>
+
+  <!-- Sidebar: human decision -->
+  <rect x="940" y="310" width="300" height="280" fill="#fbf8f1" stroke="#d6cebd" stroke-width="1"/>
+  <text x="964" y="334" font-family="IBM Plex Mono, monospace" font-size="10" fill="#a3431c" letter-spacing="0.18em">5 &middot; HUMAN DECISION</text>
+  <text x="964" y="356" font-family="IBM Plex Mono, monospace" font-size="12" fill="#1b1814">Record an allow or block decision with a signed attestation.</text>
+  <rect x="964" y="378" width="150" height="34" fill="#96281c" rx="2"/>
+  <text x="1039" y="396" font-family="IBM Plex Mono, monospace" font-size="12" fill="#fff6f3" text-anchor="middle">Block</text>
+  <rect x="964" y="420" width="150" height="34" fill="transparent" stroke="#2c6449" stroke-width="1" rx="2"/>
+  <text x="1039" y="438" font-family="IBM Plex Mono, monospace" font-size="12" fill="#2c6449" text-anchor="middle">Allow</text>
+  <text x="964" y="464" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a">Reason (required)</text>
+  <rect x="964" y="474" width="250" height="68" fill="#f8f4ec" stroke="#d6cebd" stroke-width="1" rx="2"/>
+  <text x="980" y="494" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6f675a">Confirmed canary exfiltration of npm and GitHub tokens; deny install scripts.</text>
+
+  <!-- Footer -->
+  <rect x="0" y="740" width="1280" height="60" fill="#1b1814" opacity="0.9"/>
+  <text x="40" y="768" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a">Assay v1.0.0 &middot; free and open source (Apache-2.0) &middot; no paid tier &middot; self-hosted</text>
+  <text x="900" y="768" font-family="IBM Plex Mono, monospace" font-size="10" fill="#6f675a">docs/security.html &middot; docs/deploy.html</text>
+
+  <!-- Placeholder badge (below footer, no overlap) -->
+  <rect x="1080" y="772" width="160" height="24" fill="#a3431c" rx="4"/>
+  <text x="1160" y="788" font-family="IBM Plex Mono, monospace" font-size="10" fill="#fff8f0" text-anchor="middle">PLACEHOLDER</text>
+</svg>
