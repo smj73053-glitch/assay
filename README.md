@@ -2,7 +2,7 @@
 
 **Assay** is a self-hosted behavioral review lab for open-source package install/build/import hooks. It detonates a package release's lifecycle scripts in a sealed bubblewrap sandbox with canary credentials and a recording DNS/HTTP/TLS sinkhole, normalizes behavior into capabilities, diffs versions, and signs Ed25519-review attestations for CI `allowScripts` gates.
 
-![Assay overview (light mode)](docs/screenshots/overview-light.svg)
+![Assay overview (light mode)](docs/screenshots/overview-light.png)
 
 ## Why Assay exists
 
@@ -106,31 +106,31 @@ ASSAY_TOKEN=<token> npm run cli -- gate <review-id>
 ## Screenshots
 
 Overview (light):<br>
-![Assay overview — light mode](docs/screenshots/overview-light.svg)
+![Assay overview — light mode](docs/screenshots/overview-light.png)
 
 Overview (dark):<br>
-![Assay overview — dark mode](docs/screenshots/overview-dark.svg)
+![Assay overview — dark mode](docs/screenshots/overview-dark.png)
 
 Triage queue:<br>
-![Assay triage queue](docs/screenshots/triage.svg)
+![Assay triage queue](docs/screenshots/triage.png)
 
 New review:<br>
-![Assay new review](docs/screenshots/new-review.svg)
+![Assay new review](docs/screenshots/new-review.png)
 
 Review detail:<br>
-![Assay review detail](docs/screenshots/review-detail.svg)
+![Assay review detail](docs/screenshots/review-detail.png)
 
 Policy editor:<br>
-![Assay policy editor](docs/screenshots/policy.svg)
+![Assay policy editor](docs/screenshots/policy.png)
 
 Validation corpus:<br>
-![Assay validation corpus](docs/screenshots/validation.svg)
+![Assay validation corpus](docs/screenshots/validation.png)
 
 Attestations:<br>
-![Assay attestations](docs/screenshots/attestations.svg)
+![Assay attestations](docs/screenshots/attestations.png)
 
 Mobile view:<br>
-![Assay mobile](docs/screenshots/mobile.svg)
+![Assay mobile](docs/screenshots/mobile.png)
 
 
 ## Security & licensing
