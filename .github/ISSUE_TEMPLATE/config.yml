@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Assay Community Discussion
+    url: https://github.com/smj73053-glitch/assay/discussions
+    about: Ask questions and discuss Assay in the community forum.
+  - name: Security Vulnerability
+    url: mailto:security@example.com
+    about: Please report security vulnerabilities via email rather than public issues.
