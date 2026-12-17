@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bubblewrap python3 gcc make openssl curl tar ca-certificates
+
+      - name: Install npm dependencies
+        run: npm ci --omit=dev
+
+      - name: Build server, web, and shims
+        run: npm run build
+
+      - name: Run TypeScript type checks
+        run: |
+          npx tsc -p server/tsconfig.json --noEmit
+          npx tsc --noEmit -p web/tsconfig.json
+
+      - name: Run vitest test suite
+        run: npm test
+
+      - name: Run security audit
+        run: npm audit --production || true
+
+      - name: Run security audit
+        run: npm audit --production || true

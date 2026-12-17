@@ -29,6 +29,24 @@ export function useTheme(): { theme: Theme; toggle: () => void } {
       /* ignore */
     }
   }, [theme]);
+
+  // Listen for system theme changes when no manual preference is set.
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = () => {
+      try {
+        const saved = localStorage.getItem(KEY);
+        if (!saved) {
+          setTheme(media.matches ? 'dark' : 'light');
+        }
+      } catch {
+        /* ignore */
+      }
+    };
+    media.addEventListener('change', handler);
+    return () => media.removeEventListener('change', handler);
+  }, []);
+
   const toggle = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), []);
   return { theme, toggle };
 }

@@ -58,7 +58,10 @@ describe('HTTP API, authentication and authorization', () => {
     const key = await app.inject({ method: 'GET', url: '/api/public-key' });
     expect(key.statusCode).toBe(200);
     expect(key.json().algorithm).toBe('ed25519');
-    expect(key.json().publicKeyPem).toContain('BEGIN PUBLIC KEY');
+    expect(key.json().keyId).toBe('key_1');
+    expect(key.json().publicKeys).toHaveLength(1);
+    expect(key.json().publicKeys[0].publicKeyPem).toContain('BEGIN PUBLIC KEY');
+    expect(key.json().publicKeys[0].active).toBe(true);
   });
 
   it('creates the first administrator only once and enforces the password policy', async () => {
@@ -309,7 +312,8 @@ describe('HTTP API, authentication and authorization', () => {
     // Portable attestation document embeds the public key for offline verification.
     const doc = await app.inject({ method: 'GET', url: `/api/attestations/${stmt.id}` });
     expect(doc.statusCode).toBe(200);
-    expect(doc.json().publicKeyPem).toContain('BEGIN PUBLIC KEY');
+    expect(doc.json().publicKeys).toHaveLength(1);
+    expect(doc.json().publicKeys[0].publicKeyPem).toContain('BEGIN PUBLIC KEY');
     expect(doc.json().verified).toBe(true);
 
     // Export bundle contains review, artifacts and signatures, and is downloadable.

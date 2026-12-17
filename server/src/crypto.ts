@@ -8,6 +8,7 @@ import {
   verify as edVerify,
   timingSafeEqual,
 } from 'node:crypto';
+import type { SigningKey } from './config.js';
 
 const SCRYPT_N = 1 << 14;
 const SCRYPT_R = 8;
@@ -57,15 +58,34 @@ function canonical(value: unknown): string {
   return '{' + keys.map((k) => JSON.stringify(k) + ':' + canonical(obj[k])).join(',') + '}';
 }
 
-export function edSignPayload(privateKeyPem: string, payload: object): string {
-  const key = createPrivateKey(privateKeyPem);
-  return edSign(null, Buffer.from(canonical(payload)), key).toString('base64');
+export function edSignPayload(signingKey: SigningKey, payload: object): { kid: string; signature: string } {
+  const key = createPrivateKey(signingKey.privateKeyPem);
+  const signature = edSign(null, Buffer.from(canonical(payload)), key).toString('base64');
+  return { kid: signingKey.kid, signature };
 }
 
-export function edVerifyPayload(publicKeyPem: string, payload: object, signatureB64: string): boolean {
+export function edVerifyPayload(keys: SigningKey[], payload: object, signatureB64: string): { valid: boolean; kid: string | null } {
+  const canonicalPayload = Buffer.from(canonical(payload));
+  const sig = Buffer.from(signatureB64, 'base64');
+  for (const key of keys) {
+    if (!key.publicKeyPem) continue;
+    try {
+      const pub = createPublicKey(key.publicKeyPem);
+      if (edVerify(null, canonicalPayload, pub, sig)) {
+        return { valid: true, kid: key.kid };
+      }
+    } catch {
+      /* try next key */
+    }
+  }
+  return { valid: false, kid: null };
+}
+
+/** Verify using a single public key (backward-compatible helper). */
+export function edVerifySingle(publicKeyPem: string, payload: object, signatureB64: string): boolean {
   try {
-    const key = createPublicKey(publicKeyPem);
-    return edVerify(null, Buffer.from(canonical(payload)), key, Buffer.from(signatureB64, 'base64'));
+    const pub = createPublicKey(publicKeyPem);
+    return edVerify(null, Buffer.from(canonical(payload)), pub, Buffer.from(signatureB64, 'base64'));
   } catch {
     return false;
   }

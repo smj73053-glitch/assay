@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { Config } from '../config.js';
+import type { Config, SigningKey } from '../config.js';
 import { edSignPayload } from '../crypto.js';
 import { Store } from '../db.js';
 import { acquireNpmRelease } from '../registry/npm.js';
@@ -29,7 +29,7 @@ import { loadFixture } from './fixtures.js';
 export interface PipelineDeps {
   store: Store;
   cfg: Config;
-  privateKeyPem: string;
+  activeKey: SigningKey;
   emitter: EventEmitter;
   repoRoot: string;
 }
@@ -261,8 +261,8 @@ export async function runReview(reviewId: string, deps: PipelineDeps, opts: { co
       issuedAt: nowIso(),
       issuer: 'assay-local',
     };
-    const signature = edSignPayload(deps.privateKeyPem, statement);
-    store.addAttestation(newId('att'), reviewId, 'review', 'assay-local', statement, signature);
+    const { signature: signatureStr } = edSignPayload(deps.activeKey, statement);
+    store.addAttestation(newId('att'), reviewId, 'review', 'assay-local', statement, signatureStr);
 
     const finishedAt = nowIso();
     store.updateReview(reviewId, {

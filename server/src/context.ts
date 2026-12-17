@@ -1,7 +1,7 @@
 import type { EventEmitter } from 'node:events';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import type { Config } from './config.js';
+import type { Config, SigningKey } from './config.js';
 import { Store } from './db.js';
 import type { ReviewQueue } from './analyzer/pipeline.js';
 import { shimsDir } from './analyzer/sandbox.js';
@@ -12,8 +12,8 @@ export interface AppContext {
   emitter: EventEmitter;
   queue: ReviewQueue;
   repoRoot: string;
-  privateKeyPem: string;
-  publicKeyPem: string;
+  signingKeys: SigningKey[];
+  activeKey: SigningKey;
   capabilities: () => {
     bwrap: boolean;
     bwrapVersion: string | null;

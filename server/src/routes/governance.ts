@@ -5,6 +5,8 @@ import { validatePolicy } from '../analyzer/policy.js';
 import { runValidation } from '../analyzer/validation.js';
 import { edVerifyPayload } from '../crypto.js';
 import type { AppContext } from '../context.js';
+import type { SigningKey } from '../config.js';
+import { listSigningKeys, createSigningKey, setActiveSigningKey } from '../config.js';
 import { attestationOut, parsePayload } from './reviews.js';
 
 export function registerGovernanceRoutes(app: FastifyInstance, ctx: AppContext): void {
@@ -15,15 +17,16 @@ export function registerGovernanceRoutes(app: FastifyInstance, ctx: AppContext):
   // ---------- public key & verification ----------
   app.get('/api/public-key', async () => ({
     algorithm: 'ed25519',
-    keyId: 'assay-local',
-    publicKeyPem: ctx.publicKeyPem,
+    keyId: ctx.activeKey.kid,
+    publicKeys: ctx.signingKeys.map((k) => ({ kid: k.kid, publicKeyPem: k.publicKeyPem, active: k.active })),
     statementTypes: ['https://assay.local/attestation/review/v1', 'https://assay.local/attestation/decision/v1'],
   }));
 
   app.post('/api/verify', async (req, reply) => {
     const parsed = z.object({ payload: z.record(z.unknown()), signature: z.string().min(40).max(200) }).safeParse(req.body || {});
     if (!parsed.success) return reply.code(400).send({ error: 'validation', message: 'payload (object) and signature (base64) are required.' });
-    return reply.send({ valid: edVerifyPayload(ctx.publicKeyPem, parsed.data.payload, parsed.data.signature), keyId: 'assay-local' });
+    const verified = edVerifyPayload(ctx.signingKeys, parsed.data.payload, parsed.data.signature);
+    return reply.send({ valid: verified.valid, keyId: verified.kid });
   });
 
   // ---------- policy ----------
@@ -44,7 +47,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, ctx: AppContext):
   app.get('/api/attestations', { preHandler: guard(store) }, async (req) => {
     const q = req.query as { limit?: string };
     const limit = Math.min(300, Math.max(1, Number(q.limit) || 100));
-    const rows = store.listAttestations(limit).map((a) => attestationOut(a, ctx.publicKeyPem));
+    const rows = store.listAttestations(limit).map((a) => attestationOut(a, ctx.signingKeys));
     return { attestations: rows, total: rows.length, keyId: 'assay-local' };
   });
 
@@ -57,8 +60,8 @@ export function registerGovernanceRoutes(app: FastifyInstance, ctx: AppContext):
     if (!row) return reply.code(404).send({ error: 'not_found', message: 'Attestation not found.' });
     // Portable public document that anyone can verify offline with the published key.
     return reply.send({
-      ...attestationOut(row, ctx.publicKeyPem),
-      publicKeyPem: ctx.publicKeyPem,
+      ...attestationOut(row, ctx.signingKeys),
+      publicKeys: ctx.signingKeys.map((k) => ({ kid: k.kid, publicKeyPem: k.publicKeyPem })),
       signatureAlgorithm: 'ed25519',
       canonicalization: 'sorted-key JSON (RFC 8785-compatible for these payloads)',
     });
@@ -111,4 +114,82 @@ export function registerGovernanceRoutes(app: FastifyInstance, ctx: AppContext):
     capabilities: ctx.capabilities(),
     registry: ctx.cfg.registryUrl,
   }));
+
+  // ---------- Prometheus metrics ----------
+  app.get('/api/metrics', async (_req, reply) => {
+    const stats = store.reviewStats();
+    const latestVal = store.latestValidation();
+    const lines: string[] = [];
+    const metric = (name: string, value: number, help: string, type: 'counter' | 'gauge' = 'counter', labels = '') => {
+      lines.push(`# HELP ${name} ${help}`);
+      lines.push(`# TYPE ${name} ${type}`);
+      lines.push(`${name}${labels} ${value}`);
+      lines.push('');
+    };
+    metric('assay_reviews_total', stats.total, 'Total completed reviews', 'counter');
+    metric('assay_reviews_allow_total', stats.allow, 'Reviews with allow verdict', 'counter');
+    metric('assay_reviews_review_total', stats.review, 'Reviews with review verdict', 'counter');
+    metric('assay_reviews_block_total', stats.block, 'Reviews with block verdict', 'counter');
+    metric('assay_reviews_completed_total', stats.completed, 'Total completed reviews', 'counter');
+    metric('assay_reviews_hooks_total', stats.hooks, 'Reviews with install hooks observed', 'counter');
+    metric('assay_reviews_sandboxed_total', stats.sandboxed, 'Reviews run in the sandbox', 'counter');
+    if (latestVal?.result) {
+      const r = latestVal.result as { total?: number; passed?: number; failed?: number; maliciousDetected?: number; maliciousTotal?: number; benignAllowed?: number; benignTotal?: number; falsePositives?: number; falseNegatives?: number };
+      metric('assay_validation_runs_total', 1, 'Validation runs executed', 'counter', `{run_id="${latestVal.id}"}`);
+      metric('assay_validation_total', r.total ?? 0, 'Validation fixtures total', 'gauge');
+      metric('assay_validation_passed', r.passed ?? 0, 'Validation fixtures passed', 'gauge');
+      metric('assay_validation_failed', r.failed ?? 0, 'Validation fixtures failed', 'gauge');
+      metric('assay_validation_false_positives', r.falsePositives ?? 0, 'Validation false positives', 'gauge');
+      metric('assay_validation_false_negatives', r.falseNegatives ?? 0, 'Validation false negatives', 'gauge');
+    }
+    const attRows = store.listAttestations(1000);
+    metric('assay_attestations_total', attRows.length, 'Total attestations signed', 'counter');
+    reply.type('text/plain; version=0.0.4; charset=utf-8');
+    return reply.send(lines.join('\n') + '\n');
+  });
+
+  // ---------- signing key management ----------
+  app.get('/api/keys', { preHandler: guard(store, 'admin') }, async () => {
+    const keys = listSigningKeys(ctx.cfg);
+    return {
+      keys: keys.map((k) => ({ kid: k.kid, active: k.active, createdAt: k.createdAt })),
+      activeKeyId: ctx.activeKey.kid,
+    };
+  });
+
+  app.post('/api/keys', { preHandler: guard(store, 'admin') }, async (req, reply) => {
+    const parsed = z.object({ kid: z.string().min(1).max(60).regex(/^[a-zA-Z0-9_-]+$/) }).safeParse(req.body || {});
+    if (!parsed.success) return reply.code(400).send({ error: 'validation', message: 'kid is required (alphanumeric, dash, underscore only).' });
+    try {
+      const key = createSigningKey(ctx.cfg, parsed.data.kid);
+      store.addAudit(auditActor(req), 'key.created', key.kid, { kid: key.kid });
+      return reply.code(201).send({ kid: key.kid, createdAt: key.createdAt, active: key.active });
+    } catch (err) {
+      return reply.code(409).send({ error: 'key_exists', message: `Key ${parsed.data.kid} already exists.` });
+    }
+  });
+
+  app.post('/api/keys/:kid/activate', { preHandler: guard(store, 'admin') }, async (req, reply) => {
+    const { kid } = req.params as { kid: string };
+    const key = setActiveSigningKey(ctx.cfg, kid);
+    if (!key) return reply.code(404).send({ error: 'not_found', message: `Key ${kid} not found.` });
+    ctx.activeKey = key;
+    store.addAudit(auditActor(req), 'key.activated', key.kid, { kid: key.kid });
+    return reply.send({ kid: key.kid, active: key.active });
+  });
+
+  // ---------- attestation revocation ----------
+  app.get('/api/attestations/revoked', { preHandler: guard(store, 'admin') }, async () => {
+    const rows = store.listRevokedAttestations();
+    return { revoked: rows, total: rows.length };
+  });
+
+  app.post('/api/attestations/:id/revoke', { preHandler: guard(store, 'admin') }, async (req, reply) => {
+    const { id } = req.params as { id: string };
+    if (!/^att_[a-f0-9]{20}$/.test(id)) return reply.code(400).send({ error: 'validation', message: 'Malformed attestation id.' });
+    const existing = store.getRevokedAttestation(id);
+    if (existing) return reply.code(409).send({ error: 'already_revoked', message: `Attestation ${id} is already revoked.` });
+    store.revokeAttestation(id, auditActor(req));
+    return reply.send({ id, revoked: true });
+  });
 }

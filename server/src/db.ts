@@ -133,6 +133,9 @@ export class Store {
       CREATE TABLE IF NOT EXISTS validation_runs (
         id TEXT PRIMARY KEY, created_by TEXT, created_at TEXT NOT NULL, result_json TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS revoked_attestations (
+        id TEXT PRIMARY KEY, revoked_at TEXT NOT NULL, revoked_by TEXT NOT NULL
+      );
     `);
     const existing = this.db.prepare('SELECT json FROM policy WHERE id = 1').get() as { json: string } | undefined;
     if (!existing) {
@@ -236,11 +239,11 @@ export class Store {
       )
       .get(packageName, version, excludeId || '') as ReviewRow | undefined;
   }
-  reviewStats(): { total: number; allow: number; review: number; block: number; completed: number } {
+  reviewStats(): { total: number; allow: number; review: number; block: number; completed: number; hooks: number; sandboxed: number } {
     const rows = this.db
       .prepare("SELECT verdict, COUNT(*) AS n FROM reviews WHERE status = 'completed' AND source != 'validation' GROUP BY verdict")
       .all() as { verdict: string | null; n: number }[];
-    const out = { total: 0, allow: 0, review: 0, block: 0, completed: 0 };
+    const out = { total: 0, allow: 0, review: 0, block: 0, completed: 0, hooks: 0, sandboxed: 0 };
     for (const r of rows) {
       out.completed += r.n;
       if (r.verdict === 'allow') out.allow = r.n;
@@ -248,6 +251,15 @@ export class Store {
       if (r.verdict === 'block') out.block = r.n;
     }
     out.total = out.completed;
+    // Count hooks and sandboxed from completed reviews with artifacts
+    const allCompleted = this.db
+      .prepare("SELECT id FROM reviews WHERE status = 'completed' AND source != 'validation'")
+      .all() as { id: string }[];
+    for (const r of allCompleted) {
+      const art = this.getArtifact(r.id);
+      if (art?.static_report?.hasInstallHook) out.hooks++;
+      if (art?.sandbox_meta?.ran) out.sandboxed++;
+    }
     return out;
   }
 
@@ -335,6 +347,17 @@ export class Store {
   latestValidation(): { id: string; created_at: string; result: unknown } | null {
     const row = this.db.prepare('SELECT id, created_at, result_json FROM validation_runs ORDER BY created_at DESC LIMIT 1').get() as { id: string; created_at: string; result_json: string } | undefined;
     return row ? { id: row.id, created_at: row.created_at, result: JSON.parse(row.result_json) } : null;
+  }
+
+  // ---------- attestation revocation ----------
+  listRevokedAttestations(): { id: string; revoked_at: string; revoked_by: string }[] {
+    return this.db.prepare('SELECT id, revoked_at, revoked_by FROM revoked_attestations ORDER BY revoked_at DESC').all() as never;
+  }
+  getRevokedAttestation(id: string): { id: string; revoked_at: string; revoked_by: string } | undefined {
+    return this.db.prepare('SELECT id, revoked_at, revoked_by FROM revoked_attestations WHERE id = ?').get(id) as never;
+  }
+  revokeAttestation(id: string, revokedBy: string): void {
+    this.db.prepare('INSERT INTO revoked_attestations (id, revoked_at, revoked_by) VALUES (?,?,?)').run(id, nowIso(), revokedBy);
   }
 
   // ---------- dashboard aggregates ----------

@@ -114,6 +114,30 @@ export async function buildApp(ctx: AppContext, opts: BuildAppOptions = {}): Pro
     return payload;
   });
 
+  // Structured JSON request log (one JSON object per request).
+  app.addHook('onRequest', async (req) => {
+    (req as { startTime?: number }).startTime = Date.now();
+  });
+
+  app.addHook('onResponse', async (req, reply) => {
+    const startTime = (req as { startTime?: number }).startTime;
+    const entry = {
+      ts: new Date().toISOString(),
+      level: 'info',
+      msg: 'request',
+      method: req.method,
+      url: req.url,
+      status_code: reply.statusCode,
+      response_time_ms: startTime ? Date.now() - startTime : 0,
+      remote_address: req.ip,
+      user_agent: req.headers['user-agent'] || '',
+      request_id: req.id,
+    };
+    // Skip logging health checks to reduce noise.
+    if (req.url === '/api/health') return;
+    console.log(JSON.stringify(entry));
+  });
+
   app.setErrorHandler((err, req, reply) => {
     const status = typeof (err as { statusCode?: number }).statusCode === 'number' ? (err as { statusCode: number }).statusCode : 500;
     if (status === 413) return reply.code(413).send({ error: 'payload_too_large', message: 'Request body is too large.' });

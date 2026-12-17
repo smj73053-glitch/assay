@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+echo "Running pre-commit checks..."
+
+# TypeScript type check (server)
+npx tsc -p server/tsconfig.json --noEmit
+
+# TypeScript type check (web)
+npx tsc --noEmit -p web/tsconfig.json
+
+# Run tests
+npx vitest run
+
+echo "All pre-commit checks passed."

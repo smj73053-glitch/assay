@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+  assay:
+    build: .
+    container_name: assay
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4310:4310"
+    environment:
+      - ASSAY_DATA_DIR=/var/lib/assay
+      - ASSAY_HOST=0.0.0.0
+      - ASSAY_PORT=4310
+      - ASSAY_PUBLIC_URL=${ASSAY_PUBLIC_URL:-}
+      - ASSAY_SANDBOX_TIMEOUT_MS=20000
+      - ASSAY_MAX_CONCURRENT=2
+      - ASSAY_ALLOW_FIXTURES=1
+    volumes:
+      - assay-data:/var/lib/assay
+      - assay-logs:/var/log/assay
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:4310/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    # Drop privileges where possible
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    user: "assay"
+    networks:
+      - assay-net
+
+volumes:
+  assay-data:
+  assay-logs:
+
+networks:
+  assay-net:
+    driver: bridge

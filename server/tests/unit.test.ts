@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createPrivateKey, generateKeyPairSync } from 'node:crypto';
 import { edSignPayload, edVerifyPayload, hashPassword, hashToken, passwordProblem, verifyPassword } from '../src/crypto.js';
 import { canonicalJson, isSemver, isValidNpmName, safeEqual, sha256Hex } from '../src/util.js';
+import type { SigningKey } from '../src/config.js';
 
 describe('password hashing', () => {
   it('round-trips scrypt hashes with a unique salt', () => {
@@ -37,13 +38,16 @@ describe('ed25519 attestation signing', () => {
     const pair = generateKeyPairSync('ed25519');
     const priv = pair.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
     const pub = pair.publicKey.export({ type: 'spki', format: 'pem' }).toString();
+    const signingKey: SigningKey = { kid: 'key_test', privateKeyPem: priv, publicKeyPem: pub, createdAt: new Date().toISOString(), active: true };
     const payload = { type: 'https://assay.local/attestation/review/v1', verdict: 'block', riskScore: 97, nested: { b: 2, a: [1, 2, 3] } };
-    const sig = edSignPayload(priv, payload);
-    expect(edVerifyPayload(pub, payload, sig)).toBe(true);
-    expect(edVerifyPayload(pub, { ...payload, verdict: 'allow' }, sig)).toBe(false);
-    expect(edVerifyPayload(pub, payload, sig.slice(0, -4) + 'AAAA')).toBe(false);
+    const { signature } = edSignPayload(signingKey, payload);
+    const verified = edVerifyPayload([signingKey], payload, signature);
+    expect(verified.valid).toBe(true);
+    expect(verified.kid).toBe('key_test');
+    expect(edVerifyPayload([signingKey], { ...payload, verdict: 'allow' }, signature).valid).toBe(false);
+    expect(edVerifyPayload([signingKey], payload, signature.slice(0, -4) + 'AAAA').valid).toBe(false);
     // Key ordering does not affect the signature because payloads are canonicalized by sorted keys.
-    expect(edVerifyPayload(pub, { nested: { a: [1, 2, 3], b: 2 }, riskScore: 97, verdict: 'block', type: payload.type }, sig)).toBe(true);
+    expect(edVerifyPayload([signingKey], { nested: { a: [1, 2, 3], b: 2 }, riskScore: 97, verdict: 'block', type: payload.type }, signature).valid).toBe(true);
     expect(() => createPrivateKey(priv)).not.toThrow();
   });
 

@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { buildApp } from './app.js';
 import { ReviewQueue } from './analyzer/pipeline.js';
 import { REPO_ROOT } from './analyzer/fixtures.js';
-import { loadConfig, loadOrCreateSigningKey, type Config } from './config.js';
+import { loadConfig, listSigningKeys, getActiveSigningKey, createSigningKey, setActiveSigningKey, type Config } from './config.js';
 import { probeCapabilities, type AppContext } from './context.js';
 import { Store } from './db.js';
 
@@ -11,15 +11,21 @@ export async function createContext(overrides: Partial<Config> = {}): Promise<{ 
   const cfg = loadConfig(overrides);
   const store = new Store(join(cfg.dataDir, 'assay.db'));
   store.deleteExpiredSessions();
-  const keys = loadOrCreateSigningKey(cfg);
+  const keys = listSigningKeys(cfg);
+  let activeKey = getActiveSigningKey(cfg);
+  if (!activeKey) {
+    // No keys exist yet; create the first one.
+    const created = createSigningKey(cfg, 'key_1');
+    activeKey = setActiveSigningKey(cfg, created.kid)!;
+  }
   const ctx: AppContext = {
     store,
     cfg,
     emitter: new EventEmitter(),
     queue: new ReviewQueue(Number(process.env.ASSAY_MAX_CONCURRENT || 2)),
     repoRoot: process.env.ASSAY_REPO_ROOT ? resolve(process.env.ASSAY_REPO_ROOT) : REPO_ROOT,
-    privateKeyPem: keys.privateKeyPem,
-    publicKeyPem: keys.publicKeyPem,
+    signingKeys: listSigningKeys(cfg),
+    activeKey,
     capabilities: probeCapabilities(),
   };
   ctx.emitter.setMaxListeners(200);
