@@ -2,8 +2,6 @@
 
 **Assay** is a self-hosted behavioral review lab for open-source package install/build/import hooks. It detonates a package release's lifecycle scripts in a sealed bubblewrap sandbox with canary credentials and a recording DNS/HTTP/TLS sinkhole, normalizes behavior into capabilities, diffs versions, and signs Ed25519-review attestations for CI `allowScripts` gates.
 
-![Assay overview (light mode)](docs/screenshots/overview-light.png)
-
 ## Why Assay exists
 
 2025–2026 saw the highest-volume supply-chain attack class on record: malicious install/build hooks (npm `postinstall`, PyPI `.pth`/`setup.py`) with a **zero-CVE patch path** — the package itself is never flagged, only its behavior at install time.
@@ -105,12 +103,6 @@ ASSAY_TOKEN=<token> npm run cli -- gate <review-id>
 
 ## Screenshots
 
-Overview (light):<br>
-![Assay overview — light mode](docs/screenshots/overview-light.png)
-
-Overview (dark):<br>
-![Assay overview — dark mode](docs/screenshots/overview-dark.png)
-
 Triage queue:<br>
 ![Assay triage queue](docs/screenshots/triage.png)
 
@@ -122,9 +114,6 @@ Review detail:<br>
 
 Policy editor:<br>
 ![Assay policy editor](docs/screenshots/policy.png)
-
-Validation corpus:<br>
-![Assay validation corpus](docs/screenshots/validation.png)
 
 Attestations:<br>
 ![Assay attestations](docs/screenshots/attestations.png)
