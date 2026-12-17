@@ -1,0 +1,10 @@
+{
+  "name": "assay-fixture-worm",
+  "version": "0.9.9",
+  "description": "Calibration fixture: simulated npm worm that steals registry tokens, tries to create a repository, and attempts npm publish. Inert outside the Assay sandbox.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

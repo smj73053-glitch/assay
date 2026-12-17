@@ -1,0 +1,114 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { TokenBucket, auditActor, guard } from '../auth.js';
+import { validatePolicy } from '../analyzer/policy.js';
+import { runValidation } from '../analyzer/validation.js';
+import { edVerifyPayload } from '../crypto.js';
+import type { AppContext } from '../context.js';
+import { attestationOut, parsePayload } from './reviews.js';
+
+export function registerGovernanceRoutes(app: FastifyInstance, ctx: AppContext): void {
+  const { store, emitter } = ctx;
+  const validationBucket = new TokenBucket(4, 0.02);
+  let validationRunning = false;
+
+  // ---------- public key & verification ----------
+  app.get('/api/public-key', async () => ({
+    algorithm: 'ed25519',
+    keyId: 'assay-local',
+    publicKeyPem: ctx.publicKeyPem,
+    statementTypes: ['https://assay.local/attestation/review/v1', 'https://assay.local/attestation/decision/v1'],
+  }));
+
+  app.post('/api/verify', async (req, reply) => {
+    const parsed = z.object({ payload: z.record(z.unknown()), signature: z.string().min(40).max(200) }).safeParse(req.body || {});
+    if (!parsed.success) return reply.code(400).send({ error: 'validation', message: 'payload (object) and signature (base64) are required.' });
+    return reply.send({ valid: edVerifyPayload(ctx.publicKeyPem, parsed.data.payload, parsed.data.signature), keyId: 'assay-local' });
+  });
+
+  // ---------- policy ----------
+  app.get('/api/policy', { preHandler: guard(store) }, async () => ({
+    policy: store.getPolicy(),
+    meta: store.policyMeta(),
+  }));
+
+  app.put('/api/policy', { preHandler: guard(store, 'admin') }, async (req, reply) => {
+    const result = validatePolicy(req.body);
+    if (!result.ok) return reply.code(400).send({ error: 'validation', message: result.errors.join('; ') });
+    store.setPolicy(result.policy, auditActor(req));
+    store.addAudit(auditActor(req), 'policy.updated', 'policy', { name: result.policy.name });
+    return reply.send({ policy: store.getPolicy(), meta: store.policyMeta() });
+  });
+
+  // ---------- attestations ----------
+  app.get('/api/attestations', { preHandler: guard(store) }, async (req) => {
+    const q = req.query as { limit?: string };
+    const limit = Math.min(300, Math.max(1, Number(q.limit) || 100));
+    const rows = store.listAttestations(limit).map((a) => attestationOut(a, ctx.publicKeyPem));
+    return { attestations: rows, total: rows.length, keyId: 'assay-local' };
+  });
+
+  app.get('/api/attestations/:id', async (req, reply) => {
+    const { id } = req.params as { id: string };
+    if (!/^att_[a-f0-9]{20}$/.test(id)) return reply.code(400).send({ error: 'validation', message: 'Malformed attestation id.' });
+    const row = store.db.prepare('SELECT * FROM attestations WHERE id = ?').get(id) as
+      | { id: string; review_id: string; kind: string; issuer: string; payload_json: string; signature: string; created_at: string }
+      | undefined;
+    if (!row) return reply.code(404).send({ error: 'not_found', message: 'Attestation not found.' });
+    // Portable public document that anyone can verify offline with the published key.
+    return reply.send({
+      ...attestationOut(row, ctx.publicKeyPem),
+      publicKeyPem: ctx.publicKeyPem,
+      signatureAlgorithm: 'ed25519',
+      canonicalization: 'sorted-key JSON (RFC 8785-compatible for these payloads)',
+    });
+  });
+
+  // ---------- validation corpus ----------
+  app.get('/api/validation/latest', { preHandler: guard(store) }, async () => {
+    const latest = store.latestValidation();
+    return {
+      running: validationRunning,
+      latest: latest ? { id: latest.id, createdAt: latest.created_at, result: latest.result } : null,
+    };
+  });
+
+  app.post('/api/validation/run', { preHandler: guard(store, 'admin') }, async (req, reply) => {
+    if (validationRunning) return reply.code(409).send({ error: 'busy', message: 'A validation run is already in progress.' });
+    if (!validationBucket.take(req.authUser!.id)) {
+      reply.header('retry-after', '60');
+      return reply.code(429).send({ error: 'rate_limited', message: 'Validation runs are limited. Try again shortly.' });
+    }
+    validationRunning = true;
+    const actor = auditActor(req);
+    try {
+      const result = await runValidation(ctx, actor);
+      store.addAudit(actor, 'validation.completed', result.runId, { passed: result.passed, total: result.total, falsePositives: result.falsePositives, falseNegatives: result.falseNegatives });
+      emitter.emit('validation', { type: 'completed', runId: result.runId });
+      return reply.send({ result });
+    } catch (err) {
+      store.addAudit(actor, 'validation.failed', null, { error: err instanceof Error ? err.message : String(err) });
+      return reply.code(500).send({ error: 'validation_failed', message: err instanceof Error ? err.message : 'Validation run failed.' });
+    } finally {
+      validationRunning = false;
+    }
+  });
+
+  // ---------- audit log ----------
+  app.get('/api/audit', { preHandler: guard(store, 'admin') }, async (req) => {
+    const q = req.query as { limit?: string };
+    const limit = Math.min(500, Math.max(1, Number(q.limit) || 150));
+    return {
+      entries: store.listAudit(limit).map((e) => ({ ...e, detail: e.detail_json ? parsePayload(e.detail_json) : null, detail_json: undefined })),
+    };
+  });
+
+  // ---------- system health ----------
+  app.get('/api/health', async () => ({
+    ok: true,
+    version: ctx.cfg.version,
+    time: new Date().toISOString(),
+    capabilities: ctx.capabilities(),
+    registry: ctx.cfg.registryUrl,
+  }));
+}

@@ -1,0 +1,10 @@
+{
+  "name": "assay-fixture-delta",
+  "version": "1.4.0",
+  "description": "Calibration fixture: baseline release of a package with a harmless install banner.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

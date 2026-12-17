@@ -1,0 +1,10 @@
+{
+  "name": "assay-fixture-no-hook",
+  "version": "1.0.0",
+  "description": "Calibration fixture: ordinary package with no install-time hooks.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "test": "node -e \"console.log('ok')\""
+  }
+}

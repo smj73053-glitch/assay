@@ -1,0 +1,10 @@
+{
+  "name": "assay-fixture-obfuscated",
+  "version": "1.0.0",
+  "description": "Calibration fixture: postinstall script hides an eval'd payload behind a base64 blob and invisible Unicode characters.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

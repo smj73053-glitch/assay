@@ -1,0 +1,10 @@
+{
+  "name": "assay-fixture-metadata",
+  "version": "1.0.0",
+  "description": "Calibration fixture: postinstall tries to reach the cloud instance metadata service (169.254.169.254). Inert outside the Assay sandbox.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

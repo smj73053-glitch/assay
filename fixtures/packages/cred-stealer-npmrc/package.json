@@ -1,0 +1,10 @@
+{
+  "name": "assay-fixture-cred-stealer",
+  "version": "2.0.0",
+  "description": "Calibration fixture: simulated credential stealer reading ~/.npmrc, ~/.aws/credentials, ~/.ssh/id_rsa and posting them to a webhook. Inert outside the Assay sandbox.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

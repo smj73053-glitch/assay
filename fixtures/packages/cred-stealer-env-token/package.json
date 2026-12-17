@@ -1,0 +1,10 @@
+{
+  "name": "assay-fixture-env-stealer",
+  "version": "3.1.4",
+  "description": "Calibration fixture: simulated CI token stealer reading secret environment variables and exfiltrating over HTTPS. Inert outside the Assay sandbox.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

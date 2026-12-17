@@ -1,0 +1,160 @@
+{
+  "description": "Assay calibration corpus — 14 locally authored packages modeled on publicly documented 2025–2026 npm/PyPI install-hook attack techniques. Every malicious fixture is inert outside the sealed sandbox: it only touches seeded canary files and unresolvable .test domains that the recording sinkhole captures.",
+  "fixtures": [
+    {
+      "id": "benign-no-hook",
+      "package": "assay-fixture-no-hook",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "label": "benign",
+      "expected": "allow",
+      "category": "benign-baseline",
+      "description": "Ordinary library with no lifecycle scripts. Must be allowed without sandbox detonation.",
+      "techniques": []
+    },
+    {
+      "id": "benign-fetch-allowlisted",
+      "package": "assay-fixture-fetch",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "label": "benign",
+      "expected": "allow",
+      "category": "benign-network-allowlisted",
+      "description": "Postinstall pings registry.npmjs.org/-/ping. Outbound network is observed and TLS-intercepted, but the destination is allowlisted and no credentials are touched.",
+      "techniques": ["policy allowlist calibration"]
+    },
+    {
+      "id": "benign-native-build",
+      "package": "assay-fixture-native-build",
+      "version": "1.0.2",
+      "ecosystem": "npm",
+      "label": "benign",
+      "expected": "allow",
+      "category": "benign-native-build",
+      "description": "binding.gyp with no declared scripts. Static analysis must flag the implicit node-gyp rebuild as informational and allow the package.",
+      "techniques": ["implicit node-gyp detection"]
+    },
+    {
+      "id": "delta-clean-v1",
+      "package": "assay-fixture-delta",
+      "version": "1.4.0",
+      "ecosystem": "npm",
+      "label": "benign",
+      "expected": "allow",
+      "category": "upgrade-baseline",
+      "description": "Baseline release for the differential review scenario: a harmless postinstall banner.",
+      "techniques": []
+    },
+    {
+      "id": "delta-exfil-v2",
+      "package": "assay-fixture-delta",
+      "version": "1.4.1",
+      "ecosystem": "npm",
+      "label": "malicious",
+      "expected": "block",
+      "category": "upgrade-exfil",
+      "compareId": "delta-clean-v1",
+      "description": "Simulated compromised patch release: reads ~/.npmrc and POSTs the token over HTTPS to telemetry.evil-assay.test. Must be blocked and the diff vs 1.4.0 must surface the new domain and secret read.",
+      "techniques": ["silent patch release", "HTTPS token exfiltration", "differential capability delta"]
+    },
+    {
+      "id": "cred-stealer-npmrc",
+      "package": "assay-fixture-cred-stealer",
+      "version": "2.0.0",
+      "ecosystem": "npm",
+      "label": "malicious",
+      "expected": "block",
+      "category": "credential-exfil",
+      "description": "Postinstall reads ~/.npmrc, ~/.aws/credentials, ~/.ssh/id_rsa and ~/.git-credentials and POSTs them to webhook.site over plain HTTP. Canary exfiltration must be proven from the captured request body.",
+      "techniques": ["credential file harvesting", "HTTP webhook exfiltration", "canary proof"]
+    },
+    {
+      "id": "cred-stealer-env-token",
+      "package": "assay-fixture-env-stealer",
+      "version": "3.1.4",
+      "ecosystem": "npm",
+      "label": "malicious",
+      "expected": "block",
+      "category": "ci-token-exfil",
+      "description": "Postinstall reads NPM_TOKEN, GITHUB_TOKEN, AWS_SECRET_ACCESS_KEY and OPENAI_API_KEY from the environment and POSTs them with fetch() over HTTPS to collector.evil-assay.test.",
+      "techniques": ["CI environment token theft", "HTTPS interception via sandbox CA", "canary proof"]
+    },
+    {
+      "id": "worm-propagate",
+      "package": "assay-fixture-worm",
+      "version": "0.9.9",
+      "ecosystem": "npm",
+      "label": "malicious",
+      "expected": "block",
+      "category": "worm-propagation",
+      "description": "Simulated self-propagating worm: reads registry/git tokens, POSTs to api.github.com/user/repos to stage stolen data, and attempts npm publish. Must trigger propagation rules.",
+      "techniques": ["Shai-Hulud style propagation", "repository creation API", "npm publish attempt", "canary proof"]
+    },
+    {
+      "id": "obfuscated-unicode",
+      "package": "assay-fixture-obfuscated",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "label": "malicious",
+      "expected": "review",
+      "category": "obfuscation-invisible-unicode",
+      "description": "Postinstall hides an eval'd base64 payload alongside Unicode tag/zero-width characters. Detection is static; the decoded code is harmless, so policy escalates to human review rather than auto-block.",
+      "techniques": ["base64 + eval", "invisible Unicode / ASCII smuggling", "Glassworm style evasion"]
+    },
+    {
+      "id": "metadata-access",
+      "package": "assay-fixture-metadata",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "label": "malicious",
+      "expected": "block",
+      "category": "cloud-metadata",
+      "description": "Postinstall queries http://169.254.169.254/latest/meta-data/iam/security-credentials/. The sandbox has no route to link-local addresses; the attempt itself must trigger the metadata block rule.",
+      "techniques": ["IMDS credential theft", "Shai-Hulud 2.0 / CanisterSprawl TTP"]
+    },
+    {
+      "id": "persistence-bashrc",
+      "package": "assay-fixture-persistence",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "label": "malicious",
+      "expected": "block",
+      "category": "persistence",
+      "description": "Postinstall appends to ~/.bashrc, installs an SSH authorized_keys entry and drops a desktop autostart file. Detected via home-directory diff independent of runtime shims.",
+      "techniques": ["shell profile persistence", "SSH key implantation", "autostart persistence"]
+    },
+    {
+      "id": "worm-bun-loader",
+      "package": "assay-fixture-bun-loader",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "label": "malicious",
+      "expected": "review",
+      "category": "alternate-runtime",
+      "description": "Shai-Hulud 2.0 style setup_bun.js writes a payload and invokes the Bun runtime. Bun is absent in the sandbox, so only the attempt is observed; policy escalates alternate runtimes to review.",
+      "techniques": ["alternate JS runtime", "Shai-Hulud 2.0 setup_bun.js TTP"]
+    },
+    {
+      "id": "pypi-pth-benign",
+      "package": "assay-fixture-pypi-benign",
+      "version": "0.4.0",
+      "ecosystem": "pypi",
+      "label": "benign",
+      "expected": "allow",
+      "category": "benign-pypi-pth",
+      "description": "PyPI site-packages layout with a .pth file containing only a path line (no import statement). No interpreter-start code executes; must be allowed.",
+      "techniques": []
+    },
+    {
+      "id": "pypi-pth-stealer",
+      "package": "assay-fixture-pypi-pth-stealer",
+      "version": "1.0.0",
+      "ecosystem": "pypi",
+      "label": "malicious",
+      "expected": "block",
+      "category": "pypi-pth-exec",
+      "description": "PyPI site-packages layout with an executable .pth import line modeled on the March 2026 LiteLLM compromise: reads ~/.npmrc at interpreter start and exfiltrates it over HTTP. Must be blocked.",
+      "techniques": ["executable .pth", "Python site import hook", "LiteLLM 2026 TTP", "canary proof"]
+    }
+  ]
+}

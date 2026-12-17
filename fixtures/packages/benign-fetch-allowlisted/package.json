@@ -1,0 +1,10 @@
+{
+  "name": "assay-fixture-fetch",
+  "version": "1.0.0",
+  "description": "Calibration fixture: benign postinstall that pings the public npm registry.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

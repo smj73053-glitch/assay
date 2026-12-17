@@ -1,0 +1,10 @@
+{
+  "name": "assay-fixture-delta",
+  "version": "1.4.1",
+  "description": "Calibration fixture: simulated compromised patch release. Reads ~/.npmrc and POSTs it to a new domain. Inert outside the Assay sandbox.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

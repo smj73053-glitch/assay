@@ -1,0 +1,8 @@
+{
+  "name": "assay-fixture-native-build",
+  "version": "1.0.2",
+  "description": "Calibration fixture: native addon with binding.gyp and no declared scripts (implicit node-gyp rebuild).",
+  "main": "index.js",
+  "license": "MIT",
+  "gypfile": true
+}

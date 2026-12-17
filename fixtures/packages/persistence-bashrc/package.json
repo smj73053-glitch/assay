@@ -1,0 +1,10 @@
+{
+  "name": "assay-fixture-persistence",
+  "version": "1.0.0",
+  "description": "Calibration fixture: postinstall writes to ~/.bashrc, ~/.ssh/authorized_keys and ~/.config/autostart to persist beyond the install.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  }
+}

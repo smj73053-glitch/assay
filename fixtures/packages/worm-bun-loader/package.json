@@ -1,0 +1,10 @@
+{
+  "name": "assay-fixture-bun-loader",
+  "version": "1.0.0",
+  "description": "Calibration fixture: Shai-Hulud 2.0 style loader that invokes an alternate JavaScript runtime (bun) from postinstall.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node setup_bun.js"
+  }
+}
