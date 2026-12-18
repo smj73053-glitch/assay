@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [main, master]
   pull_request:
-    branches: [master]
+    branches: [main, master]
 
 jobs:
   test:
@@ -19,6 +19,9 @@ jobs:
         with:
           node-version: '22.x'
           cache: 'npm'
+
+      - name: Make Node available inside the sandbox
+        run: sudo install -m 0755 "$(command -v node)" /usr/bin/node
 
       - name: Install system dependencies
         run: |
